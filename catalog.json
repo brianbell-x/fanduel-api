@@ -1,0 +1,509 @@
+{
+  "spec": "openapi.json",
+  "version": "2026-10-11",
+  "templateSyntax": "Whole-value ${NAME} placeholders must be replaced by the caller using the JSON type declared in variables. Substitution and network requests are not performed by the inspector. Hosts and region defaults are scoped to NJ.",
+  "operations": [
+    {
+      "operationId": "getApplicationContext",
+      "method": "get",
+      "server": "https://api.sportsbook.fanduel.com",
+      "path": "/sbapi/application-context",
+      "summary": "Discover sports, competitions, and navigation",
+      "query": {
+        "dataEntries": "POPULAR_BETTING,QUICK_LINKS,AZ_BETTING,EVENT_TYPES,TEASER_COMPS",
+        "_ak": "${FD_APP_KEY}"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {},
+      "notes": "",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getContentPage",
+      "method": "get",
+      "server": "https://api.sportsbook.fanduel.com",
+      "path": "/sbapi/content-managed-page",
+      "summary": "Discover events and markets for a league or homepage",
+      "query": {
+        "page": "CUSTOM",
+        "customPageId": "nfl",
+        "pbHorizontal": false,
+        "timezone": "America/New_York",
+        "_ak": "${FD_APP_KEY}"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {},
+      "notes": "A minimal replay succeeded with _ak, Accept, and X-Sportsbook-Region. Separate omission of _ak or region produced HTTP 400. HOMEPAGE with prominentCard=false was also observed.",
+      "body": null,
+      "contractBasis": "browser_observed_and_browser_minimal_replayed"
+    },
+    {
+      "operationId": "getEventPage",
+      "method": "get",
+      "server": "https://api.sportsbook.fanduel.com",
+      "path": "/sbapi/event-page",
+      "summary": "Load event markets and available tabs",
+      "query": {
+        "eventId": "${EVENT_ID}",
+        "useCombinedTouchdownsVirtualMarket": true,
+        "useQuickBets": true,
+        "_ak": "${FD_APP_KEY}"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {},
+      "notes": "Current event IDs are required. Tabs include same-game-parlay-, live-sgp, and game-specials. Historical events may return empty layout and attachments; archival odds are not established.",
+      "body": null,
+      "contractBasis": "browser_observed_and_standalone_replayed"
+    },
+    {
+      "operationId": "getInPlay",
+      "method": "get",
+      "server": "https://api.sportsbook.fanduel.com",
+      "path": "/sbapi/in-play",
+      "summary": "Discover current live events and markets",
+      "query": {
+        "timezone": "America/New_York",
+        "includeTabs": true,
+        "_ak": "${FD_APP_KEY}"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {},
+      "notes": "An eventTypeId=6423 variant was also observed. Layout tab IDs were strings, including WATCH_LIVE.",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getInPlayCounter",
+      "method": "get",
+      "server": "https://api.sportsbook.fanduel.com",
+      "path": "/sbapi/in-play/counter",
+      "summary": "Read the live-event count",
+      "query": {
+        "includeTabs": false,
+        "timezone": "America/New_York",
+        "_ak": "${FD_APP_KEY}"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {},
+      "notes": "",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getTrendingSearches",
+      "method": "get",
+      "server": "https://api.sportsbook.fanduel.com",
+      "path": "/search/trending",
+      "summary": "Read suggested search terms",
+      "query": {},
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ",
+        "X-App-Version": "${FD_APP_VERSION}"
+      },
+      "pathValues": {},
+      "notes": "",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "searchEvents",
+      "method": "get",
+      "server": "https://api.sportsbook.fanduel.com",
+      "path": "/search/tabs",
+      "summary": "Find events and associated markets by text",
+      "query": {
+        "q": "${SEARCH_QUERY}",
+        "startIndex": 0,
+        "isDesktop": true,
+        "timezone": "America/New_York",
+        "withMarkets": true,
+        "includeMarketResults": true,
+        "includeMarketBlurbs": true,
+        "_ak": "${FD_APP_KEY}"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ",
+        "X-App-Version": "${FD_APP_VERSION}"
+      },
+      "pathValues": {},
+      "notes": "Only startIndex=0 was exercised; subsequent pages and tab-selection parameters were not established.",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getMarketPrices",
+      "method": "post",
+      "server": "https://smp.nj.sportsbook.fanduel.com",
+      "path": "/api/sports/fixedodds/readonly/v1/getMarketPrices",
+      "summary": "Refresh prices and runner status for discovered market IDs",
+      "query": {
+        "priceHistory": 0
+      },
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Application": "${FD_APP_KEY}"
+      },
+      "pathValues": {},
+      "notes": "A bare response array is returned. Market IDs are opaque strings. X-Application omission and empty marketIds were accepted in bounded replays; batch limits are unverified. previousWinRunnerOdds values have no established timestamps.",
+      "body": {
+        "marketIds": [
+          "${MARKET_ID}"
+        ]
+      },
+      "contractBasis": "browser_observed_and_standalone_replayed"
+    },
+    {
+      "operationId": "getScoreAndStats",
+      "method": "get",
+      "server": "https://api.sportsbook.fanduel.com",
+      "path": "/gamestate/score-and-stats",
+      "summary": "Read scores and player-prop progress keyed by event ID",
+      "query": {
+        "eventIds": "${EVENT_IDS}"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ",
+        "X-App-Version": "${FD_APP_VERSION}"
+      },
+      "pathValues": {},
+      "notes": "Region and a supported version were required in bounded standalone replays. Browser experimentation headers were omitted in those replays.",
+      "body": null,
+      "contractBasis": "browser_observed_and_standalone_replayed"
+    },
+    {
+      "operationId": "getEventScore",
+      "method": "get",
+      "server": "https://fdx-api.sportsbook.fanduel.com",
+      "path": "/api/v1/live/event/{eventId}/score/{region}",
+      "summary": "Read event teams, score, and per-selection prop progress",
+      "query": {},
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {
+        "eventId": "${EVENT_ID}",
+        "region": "NJ"
+      },
+      "notes": "The score and playerProps objects were absent from the scheduled-event example. Sourced ended NFL event IDs returned HTTP 400 with message Event not found.",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getEventStatus",
+      "method": "get",
+      "server": "https://fdx-api.sportsbook.fanduel.com",
+      "path": "/api/v1/live/event/{eventId}/status/{region}",
+      "summary": "Read event phase and feature availability",
+      "query": {},
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {
+        "eventId": "${EVENT_ID}",
+        "region": "NJ"
+      },
+      "notes": "",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getStreamDetails",
+      "method": "get",
+      "server": "https://fdx-api.sportsbook.fanduel.com",
+      "path": "/api/v1/live/event-ids/stream-details",
+      "summary": "Read stream metadata availability",
+      "query": {
+        "externalIdSource": 1,
+        "externalIds": "${EXTERNAL_IDS}"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {},
+      "notes": "Only [] was observed. No playback URL, nonempty item schema, or playback authentication was established.",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getLiveStats",
+      "method": "get",
+      "server": "https://fdx-api.sportsbook.fanduel.com",
+      "path": "/api/v1/live-scoring/events/stats",
+      "summary": "Read event widgets such as betting splits and recent results",
+      "query": {},
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {},
+      "notes": "",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getSeasonData",
+      "method": "get",
+      "server": "https://fdx-api.sportsbook.fanduel.com",
+      "path": "/api/v1/live-scoring/season-data",
+      "summary": "Read season rankings keyed by selection ID",
+      "query": {},
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {},
+      "notes": "",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "searchFacets",
+      "method": "post",
+      "server": "https://scan.nj.sportsbook.fanduel.com",
+      "path": "/api/sports/navigation/facet/v1.0/search",
+      "summary": "Read competition and event navigation facets",
+      "query": {},
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Application": "${FD_APP_KEY}"
+      },
+      "pathValues": {},
+      "notes": "With maxResults=0, an empty results array and populated facets/attachments were returned. X-Application omission was not tested.",
+      "body": {
+        "filter": {
+          "competitionIds": [
+            "${COMPETITION_ID}"
+          ],
+          "contentGroup": {
+            "language": "en",
+            "regionCode": "NAMERICA"
+          },
+          "marketLevels": [
+            "AVB_EVENT"
+          ],
+          "maxResults": 0,
+          "productTypes": [
+            "SPORTSBOOK"
+          ],
+          "selectBy": "FIRST_TO_START"
+        },
+        "facets": [
+          {
+            "type": "COMPETITION"
+          },
+          {
+            "type": "EVENT",
+            "next": {
+              "type": "IN_PLAY"
+            }
+          }
+        ],
+        "currencyCode": "USD"
+      },
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getPopularEvent",
+      "method": "get",
+      "server": "https://boapi.sportsbook.fanduel.com",
+      "path": "/popular/events/{eventId}",
+      "summary": "Read displayed popular betting combinations",
+      "query": {
+        "cardVersion": "v1",
+        "source": "ORGANIC,MANUAL",
+        "_ak": "${FD_APP_KEY}"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {
+        "eventId": "${EVENT_ID}"
+      },
+      "notes": "Displayed SGP metadata was captured. The price is not established as an executable quote.",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getPromotions",
+      "method": "get",
+      "server": "https://api.sportsbook.fanduel.com",
+      "path": "/promos/api/v2/promotions",
+      "summary": "Read promotional presentation metadata for a sport page",
+      "query": {
+        "context": "sportPage",
+        "channel": "desktop",
+        "product": "SB",
+        "generosityGamesEnabled": false,
+        "multiGenerosityGamesEnabled": false,
+        "completedPromosEnabled": false,
+        "isChallengesEnabled": true,
+        "rewardBoxEnabled": false,
+        "sportId": 6423,
+        "cyrWithPromosEnabled": true,
+        "filterPlayItAgainPromosEnabled": false,
+        "filterMultiCyrPromosEnabled": false
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {},
+      "notes": "Promotional placement fields were observed while logged out. Personal eligibility was not established.",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "getUserGeolocation",
+      "method": "get",
+      "server": "https://bvp.sportsbook.fanduel.com",
+      "path": "/userGeolocation",
+      "summary": "Read regional routing metadata",
+      "query": {},
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {},
+      "notes": "US / US-NJ was returned. Physical presence or wagering eligibility was not established by this response.",
+      "body": null,
+      "contractBasis": "browser_observed"
+    },
+    {
+      "operationId": "quoteBets",
+      "method": "post",
+      "server": "https://sib.nj.sportsbook.fanduel.com",
+      "path": "/api/sports/fixedodds/transactional/v1/implyBets",
+      "summary": "Quote ordinary, same-game, and combined parlays",
+      "query": {
+        "scope": "PREVIEW",
+        "pricePolicy": "SUGGESTED"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      },
+      "pathValues": {},
+      "notes": "This template describes ordinary PREVIEW quoting. SGP combinations were returned with X-Application and omitted scope. Combinations and failures can coexist; each requested combination must be checked. Quote references, leg/group identities, features, and extra charges must be preserved. Placement was not executed.",
+      "body": {
+        "betLegs": [
+          {
+            "legType": "SIMPLE_SELECTION",
+            "betRunners": [
+              {
+                "runner": {
+                  "marketId": "${MARKET_ID}",
+                  "selectionId": "${SELECTION_ID}"
+                }
+              }
+            ]
+          },
+          {
+            "legType": "SIMPLE_SELECTION",
+            "betRunners": [
+              {
+                "runner": {
+                  "marketId": "${SECOND_MARKET_ID}",
+                  "selectionId": "${SECOND_SELECTION_ID}"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "contractBasis": "standalone_replayed"
+    },
+    {
+      "operationId": "getEventInitialState",
+      "method": "get",
+      "server": "https://fdx-api.sportsbook.fanduel.com",
+      "path": "/api/v1/event-page/{eventId}/initial-state/{region}",
+      "summary": "Load an alternative event page and inspect embedded errors",
+      "query": {
+        "flags": "useCombinedTouchdownsVirtualMarket,useQuickBets",
+        "channel": "WEB"
+      },
+      "headers": {
+        "Accept": "application/json",
+        "X-Sportsbook-Region": "NJ"
+      },
+      "pathValues": {
+        "eventId": "${EVENT_ID}",
+        "region": "NJ"
+      },
+      "notes": "The populated current-event replay succeeded without an application key or cookies. A stale event response used HTTP 200 with null attachments and _error. Header omission was not tested.",
+      "body": null,
+      "contractBasis": "standalone_replayed"
+    }
+  ],
+  "variables": {
+    "FD_APP_KEY": {
+      "type": "string",
+      "description": "Current public web-client application key."
+    },
+    "FD_APP_VERSION": {
+      "type": "string",
+      "description": "Current supported web-client version."
+    },
+    "EVENT_ID": {
+      "type": "integer",
+      "description": "Current event ID obtained through discovery."
+    },
+    "EVENT_IDS": {
+      "type": "string",
+      "description": "Comma-separated current event IDs."
+    },
+    "EXTERNAL_IDS": {
+      "type": "string",
+      "description": "Current external event IDs for the selected source."
+    },
+    "SEARCH_QUERY": {
+      "type": "string",
+      "description": "Search text."
+    },
+    "MARKET_ID": {
+      "type": "string",
+      "description": "Current opaque market ID."
+    },
+    "SECOND_MARKET_ID": {
+      "type": "string",
+      "description": "Current market ID for the second quote leg."
+    },
+    "SELECTION_ID": {
+      "type": "integer",
+      "description": "Current selection ID for the first quote leg."
+    },
+    "SECOND_SELECTION_ID": {
+      "type": "integer",
+      "description": "Current selection ID for the second quote leg."
+    },
+    "COMPETITION_ID": {
+      "type": "integer",
+      "description": "Competition ID obtained through discovery."
+    }
+  }
+}

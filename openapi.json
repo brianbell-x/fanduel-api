@@ -1,0 +1,3681 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FanDuel Sportsbook web API - observed NJ data and quote operations",
+    "version": "2026-10-11",
+    "description": "Unofficial FanDuel Sportsbook data and quote contracts inferred from NJ web traffic and bounded HTTP replays. An official supported API is not implied. Response fields remain optional and additional properties are permitted. Source-derived placement and account-history contracts are maintained separately in client-contracts.json. Current availability, rate limits, and general regional compatibility are unverified."
+  },
+  "servers": [
+    {
+      "url": "https://api.sportsbook.fanduel.com"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/sbapi/application-context": {
+      "get": {
+        "operationId": "getApplicationContext",
+        "summary": "Discover sports, competitions, and navigation",
+        "description": "A logged-out NJ web-client response was observed. Header and parameter omission requirements were not independently established.",
+        "tags": [
+          "discovery"
+        ],
+        "servers": [
+          {
+            "url": "https://api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [
+          {
+            "WebApplicationKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "dataEntries",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated bootstrap sections; only the shown combination was exercised.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationContext"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-security-requirement": "Omission succeeded for getMarketPrices; otherwise omission was not tested. The observed transport is described here; permissive security does not establish unauthenticated support.",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/sbapi/content-managed-page": {
+      "get": {
+        "operationId": "getContentPage",
+        "summary": "Discover events and markets for a league or homepage",
+        "description": "A minimal replay succeeded with _ak, Accept, and X-Sportsbook-Region. Separate omission of _ak or region produced HTTP 400. HOMEPAGE with prominentCard=false was also observed.",
+        "tags": [
+          "discovery"
+        ],
+        "servers": [
+          {
+            "url": "https://api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [
+          {
+            "WebApplicationKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "CUSTOM and HOMEPAGE were observed; these are not an exhaustive enum. This input is included in the observed recipe; omission behavior was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "customPageId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nfl was observed with page=CUSTOM. Other slugs were not established.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "pbHorizontal",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "timezone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "America/New_York was observed; client display context is represented, not the user location.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "browser_omission_test"
+          },
+          {
+            "name": "prominentCard",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "false was observed on the HOMEPAGE request; omission was observed on CUSTOM."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Omission of _ak returned {\"error\":true}; omission of the region returned an empty body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/sbapi/event-page": {
+      "get": {
+        "operationId": "getEventPage",
+        "summary": "Load event markets and available tabs",
+        "description": "Additional tab values same-game-parlay- and live-sgp were observed. Layout tab IDs are not established as valid query slugs. Sourced ended NFL event IDs returned HTTP 200 with empty layout and attachments, even when Game Specials was requested. Empty success responses do not establish archived odds availability.",
+        "tags": [
+          "discovery"
+        ],
+        "servers": [
+          {
+            "url": "https://api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [
+          {
+            "WebApplicationKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A current ID is obtained from discovery attachments; the example can expire. This input is included in the observed recipe; omission behavior was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "useCombinedTouchdownsVirtualMarket",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "useQuickBets",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "tab",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Observed UI query slugs. A trailing hyphen was present in same-game-parlay-. Slugs must not be derived blindly from numeric layout IDs. The game-specials slug was verified by a standalone HTTP response with the Game Specials card fully loaded."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-security-requirement": "Omission succeeded for getMarketPrices; otherwise omission was not tested. The observed transport is described here; permissive security does not establish unauthenticated support.",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/sbapi/in-play": {
+      "get": {
+        "operationId": "getInPlay",
+        "summary": "Discover current live events and markets",
+        "description": "An eventTypeId=6423 variant was also observed. Layout tab IDs were strings, including WATCH_LIVE.",
+        "tags": [
+          "discovery"
+        ],
+        "servers": [
+          {
+            "url": "https://api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [
+          {
+            "WebApplicationKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "timezone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "America/New_York was observed; client display context is represented, not the user location.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "includeTabs",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "eventTypeId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "6423 was observed for American Football."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-security-requirement": "Omission succeeded for getMarketPrices; otherwise omission was not tested. The observed transport is described here; permissive security does not establish unauthenticated support.",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/sbapi/in-play/counter": {
+      "get": {
+        "operationId": "getInPlayCounter",
+        "summary": "Read the live-event count",
+        "description": "A logged-out NJ web-client response was observed. Header and parameter omission requirements were not independently established.",
+        "tags": [
+          "discovery"
+        ],
+        "servers": [
+          {
+            "url": "https://api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [
+          {
+            "WebApplicationKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "includeTabs",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "timezone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "America/New_York was observed; client display context is represented, not the user location.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InPlayCounter"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-security-requirement": "Omission succeeded for getMarketPrices; otherwise omission was not tested. The observed transport is described here; permissive security does not establish unauthenticated support.",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/search/trending": {
+      "get": {
+        "operationId": "getTrendingSearches",
+        "summary": "Read suggested search terms",
+        "description": "A logged-out NJ web-client response was observed. Header and parameter omission requirements were not independently established.",
+        "tags": [
+          "discovery"
+        ],
+        "servers": [
+          {
+            "url": "https://api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "A current supported web-client version should be supplied; this header was required for score-and-stats in bounded standalone tests.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendingSearch"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/search/tabs": {
+      "get": {
+        "operationId": "searchEvents",
+        "summary": "Find events and associated markets by text",
+        "description": "Only startIndex=0 was exercised; subsequent pages and tab-selection parameters were not established.",
+        "tags": [
+          "discovery"
+        ],
+        "servers": [
+          {
+            "url": "https://api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [
+          {
+            "WebApplicationKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search text from the site search field. This input is included in the observed recipe; omission behavior was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "startIndex",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "0 was observed. The response reported pageSize=20; later-page behavior was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "isDesktop",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "timezone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "America/New_York was observed; client display context is represented, not the user location.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "withMarkets",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "includeMarketResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "includeMarketBlurbs",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "A current supported web-client version should be supplied; this header was required for score-and-stats in bounded standalone tests.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Search"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-security-requirement": "Omission succeeded for getMarketPrices; otherwise omission was not tested. The observed transport is described here; permissive security does not establish unauthenticated support.",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/api/sports/fixedodds/readonly/v1/getMarketPrices": {
+      "post": {
+        "operationId": "getMarketPrices",
+        "summary": "Refresh prices and runner status for discovered market IDs",
+        "description": "A bare response array was returned. Standalone and browser replays succeeded without X-Application. Empty marketIds returned an empty array. Batches of up to 70 IDs were observed; the service limit was not established.",
+        "tags": [
+          "prices"
+        ],
+        "servers": [
+          {
+            "url": "https://smp.nj.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [
+          {
+            "ApplicationHeader": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "priceHistory",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "0 was observed for current prices. Standalone probes at 1 and 10 returned previousWinRunnerOdds entries: one versus three for the sampled NFL moneyline. The maximum, retention period, completeness, and ordering contract were not established. No timestamps were present in captured history items.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarketPrice"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketPricesRequest"
+              }
+            }
+          },
+          "x-requiredness-evidence": "not_tested",
+          "description": "A JSON body was present in the successful recipe. Missing-body behavior was not tested."
+        },
+        "x-security-requirement": "Omission succeeded for getMarketPrices; otherwise omission was not tested. The observed transport is described here; permissive security does not establish unauthenticated support.",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/gamestate/score-and-stats": {
+      "get": {
+        "operationId": "getScoreAndStats",
+        "summary": "Read scores and player-prop progress keyed by event ID",
+        "description": "Region and a supported version were required in bounded standalone replays. Browser experimentation headers were omitted in those replays.",
+        "tags": [
+          "scores"
+        ],
+        "servers": [
+          {
+            "url": "https://api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "eventIds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "One event ID was tested. Multiple-ID delimiter and maximum length were not verified. This input is included in the observed recipe; omission behavior was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "standalone_omission_test"
+          },
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "A current supported web-client version should be supplied; this header was required for score-and-stats in bounded standalone tests.",
+            "x-requiredness-evidence": "standalone_omission_test"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreAndStats"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing region or app-version header was rejected by the standalone service.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/api/v1/live/event/{eventId}/score/{region}": {
+      "get": {
+        "operationId": "getEventScore",
+        "summary": "Read event teams, score, and per-selection prop progress",
+        "description": "The score and playerProps objects were absent from the scheduled-event example.",
+        "tags": [
+          "scores"
+        ],
+        "servers": [
+          {
+            "url": "https://fdx-api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A current ID is obtained from discovery attachments; the example can expire.",
+            "x-requiredness-evidence": "routing_or_recipe_requirement"
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Other regions and host-routing rules were not tested.",
+            "x-requiredness-evidence": "routing_or_recipe_requirement"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FdxScore"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Event not found was returned for sourced ended NFL event IDs. Other causes were not established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/api/v1/live/event/{eventId}/status/{region}": {
+      "get": {
+        "operationId": "getEventStatus",
+        "summary": "Read event phase and feature availability",
+        "description": "A logged-out NJ web-client response was observed. Header and parameter omission requirements were not independently established.",
+        "tags": [
+          "scores"
+        ],
+        "servers": [
+          {
+            "url": "https://fdx-api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A current ID is obtained from discovery attachments; the example can expire.",
+            "x-requiredness-evidence": "routing_or_recipe_requirement"
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Other regions and host-routing rules were not tested.",
+            "x-requiredness-evidence": "routing_or_recipe_requirement"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FdxStatus"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/api/v1/live/event-ids/stream-details": {
+      "get": {
+        "operationId": "getStreamDetails",
+        "summary": "Read stream metadata availability",
+        "description": "Only [] was observed. No playback URL, nonempty item schema, or playback authentication was established.",
+        "tags": [
+          "supporting"
+        ],
+        "servers": [
+          {
+            "url": "https://fdx-api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "externalIdSource",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "1 was observed. Other values and their meaning were not established. This input is included in the observed recipe; omission behavior was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "externalIds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "One external event ID was observed; equivalence to all internal event IDs was not established. This input is included in the observed recipe; omission behavior was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/api/v1/live-scoring/events/stats": {
+      "get": {
+        "operationId": "getLiveStats",
+        "summary": "Read event widgets such as betting splits and recent results",
+        "description": "A logged-out NJ web-client response was observed. Header and parameter omission requirements were not independently established.",
+        "tags": [
+          "supporting"
+        ],
+        "servers": [
+          {
+            "url": "https://fdx-api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveStats"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/api/v1/live-scoring/season-data": {
+      "get": {
+        "operationId": "getSeasonData",
+        "summary": "Read season rankings keyed by selection ID",
+        "description": "A logged-out NJ web-client response was observed. Header and parameter omission requirements were not independently established.",
+        "tags": [
+          "supporting"
+        ],
+        "servers": [
+          {
+            "url": "https://fdx-api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonData"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/api/sports/navigation/facet/v1.0/search": {
+      "post": {
+        "operationId": "searchFacets",
+        "summary": "Read competition and event navigation facets",
+        "description": "With maxResults=0, an empty results array and populated facets/attachments were returned. X-Application omission was not tested.",
+        "tags": [
+          "discovery"
+        ],
+        "servers": [
+          {
+            "url": "https://scan.nj.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [
+          {
+            "ApplicationHeader": []
+          },
+          {}
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacetResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FacetRequest"
+              }
+            }
+          },
+          "x-requiredness-evidence": "not_tested",
+          "description": "A JSON body was present in the successful recipe. Missing-body behavior was not tested."
+        },
+        "x-security-requirement": "Omission succeeded for getMarketPrices; otherwise omission was not tested. The observed transport is described here; permissive security does not establish unauthenticated support.",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/popular/events/{eventId}": {
+      "get": {
+        "operationId": "getPopularEvent",
+        "summary": "Read displayed popular betting combinations",
+        "description": "Displayed SGP metadata was captured. The price is not established as an executable quote.",
+        "tags": [
+          "supporting"
+        ],
+        "servers": [
+          {
+            "url": "https://boapi.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [
+          {
+            "WebApplicationKey": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A current ID is obtained from discovery attachments; the example can expire.",
+            "x-requiredness-evidence": "routing_or_recipe_requirement"
+          },
+          {
+            "name": "cardVersion",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopularEvent"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-security-requirement": "Omission succeeded for getMarketPrices; otherwise omission was not tested. The observed transport is described here; permissive security does not establish unauthenticated support.",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/promos/api/v2/promotions": {
+      "get": {
+        "operationId": "getPromotions",
+        "summary": "Read promotional presentation metadata for a sport page",
+        "description": "Promotional placement fields were observed while logged out. Personal eligibility was not established.",
+        "tags": [
+          "supporting"
+        ],
+        "servers": [
+          {
+            "url": "https://api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "context",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "generosityGamesEnabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "multiGenerosityGamesEnabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "completedPromosEnabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "isChallengesEnabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "rewardBoxEnabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "sportId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "cyrWithPromosEnabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "filterPlayItAgainPromosEnabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "filterMultiCyrPromosEnabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "The shown value was observed; omission and alternatives were not independently tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Promotions"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/userGeolocation": {
+      "get": {
+        "operationId": "getUserGeolocation",
+        "summary": "Read regional routing metadata",
+        "description": "US / US-NJ was returned. Physical presence or wagering eligibility was not established by this response.",
+        "tags": [
+          "supporting"
+        ],
+        "servers": [
+          {
+            "url": "https://bvp.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NJ was observed. Requiredness was directly tested only for content pages and score-and-stats.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An HTTP 200 JSON response was captured. Fields were modeled conservatively from observed data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserGeolocation"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "read-only operation observed in the web client",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/api/sports/fixedodds/transactional/v1/implyBets": {
+      "post": {
+        "operationId": "quoteBets",
+        "summary": "Quote ordinary parlays, same-game parlays, and SGP multiples",
+        "description": "An ordinary DOUBLE was returned without credentials or an application key using PREVIEW. With scope omitted and the observed public X-Application key supplied, an SGP TREBLE and an SGM_MULTIPLES FOURFOLD were returned with betReference values and numeric limits. Three INVALID_COMBINATION entries coexisted with those SGP combinations; neither HTTP 200, respCode=SUCCESS, nor the presence of some failures determines the result for every combination. Returned leg identities, isSGM, features, and combination groups must be interpreted together. No stake was supplied and no placement endpoint was called.",
+        "tags": [
+          "quotes"
+        ],
+        "servers": [
+          {
+            "url": "https://sib.nj.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [
+          {
+            "ApplicationHeader": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "PREVIEW and omission were replayed. PREVIEW returned a DOUBLE without a betReference; omission returned detailed combinations and references. MULTIPLES, TEASER, and SINGLES were identified in source but were not replayed.",
+            "x-requiredness-evidence": "omission_replayed"
+          },
+          {
+            "name": "pricePolicy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only SUGGESTED was replayed. NORMAL was identified in client source. Omission was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "The captured JSON recipe was accepted. Missing-body behavior was not tested. The client quote recipe used marketId and selectionId; adding handicap changed the observed failure. The serialization used for price joins must not be assumed to match this quote contract.",
+          "x-requiredness-evidence": "not_tested",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "An accepted DOUBLE or structured selection failures were returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty betLegs were rejected with INVALID_BET_DEFINITIONS.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FixedOddsFault"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "Quote requests were sent without stakes. PREVIEW and omitted scope were exercised; placement was not invoked.",
+        "x-security-requirement": "An ordinary PREVIEW quote succeeded without cookies, X-Authentication, or X-Application. In a controlled omitted-scope comparison, the public application key enabled an SGP combination absent from the otherwise equivalent keyless response. No account authentication was supplied in either comparison. Client source separately requests auth/application/cohort attachment; universal header requirements were not inferred.",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    },
+    "/api/v1/event-page/{eventId}/initial-state/{region}": {
+      "get": {
+        "operationId": "getEventInitialState",
+        "summary": "Read the alternative FDX event page and embedded availability state",
+        "description": "A current NFL event returned odds, attachments, team details, and page configuration without an application key or login credentials. An expired sourced event returned HTTP 200 with null event/market data and an _error string. The region and content flags were copied from the deployed client contract; other values were not exhaustively tested.",
+        "tags": [
+          "events"
+        ],
+        "servers": [
+          {
+            "url": "https://fdx-api.sportsbook.fanduel.com"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "flags",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The shown value was included in the replay. Omission was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The shown value was included in the replay. Omission was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          },
+          {
+            "name": "X-Sportsbook-Region",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The shown value was included in the replay. Omission was not tested.",
+            "x-requiredness-evidence": "not_tested"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A populated event page or an embedded _error was returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FdxEventInitialState"
+                }
+              }
+            }
+          }
+        },
+        "x-side-effects": "Read-only GET with no account credentials.",
+        "x-security-requirement": "No application key or cookies were supplied in the successful current-event replay. Region-header omission was not tested.",
+        "x-contract-basis": "observed_web_traffic_or_http_replay"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "WebApplicationKey": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "_ak",
+        "description": "A public web-client application identifier was observed; its value was omitted from saved artifacts. It is not a user access token. Requiredness was tested on content-managed-page only."
+      },
+      "ApplicationHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Application",
+        "description": "The same web-client application identifier was observed in this header on regional services."
+      }
+    },
+    "schemas": {
+      "EventType": {
+        "type": "object",
+        "properties": {
+          "eventTypeId": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "eventTypeName": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Competition": {
+        "type": "object",
+        "properties": {
+          "competitionId": {
+            "type": "integer"
+          },
+          "eventTypeId": {
+            "type": "integer"
+          },
+          "eventId": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "integer"
+          },
+          "competitionId": {
+            "type": "integer"
+          },
+          "eventTypeId": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "openDate": {
+            "type": "string",
+            "description": "An ISO timestamp was observed. Source timestamps may differ across services."
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "inPlay": {
+            "type": "boolean"
+          },
+          "videoAvailable": {
+            "type": "boolean"
+          },
+          "statsAvailable": {
+            "type": "boolean"
+          },
+          "primaryMarketId": {
+            "type": "string",
+            "description": "Opaque market identifier. Decimal-looking values must be retained as strings."
+          }
+        },
+        "additionalProperties": true
+      },
+      "Odds": {
+        "type": "object",
+        "properties": {
+          "trueOdds": {
+            "type": "object",
+            "properties": {
+              "decimalOdds": {
+                "type": "object",
+                "properties": {
+                  "decimalOdds": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "fractionalOdds": {
+                "type": "object",
+                "properties": {
+                  "numerator": {
+                    "type": "number"
+                  },
+                  "denominator": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "decimalDisplayOdds": {
+            "type": "object",
+            "properties": {
+              "decimalOdds": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true
+          },
+          "fractionalDisplayOdds": {
+            "type": "object",
+            "properties": {
+              "numerator": {
+                "type": "number"
+              },
+              "denominator": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true
+          },
+          "americanDisplayOdds": {
+            "type": "object",
+            "properties": {
+              "americanOdds": {
+                "type": "number"
+              },
+              "americanOddsInt": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "Runner": {
+        "type": "object",
+        "properties": {
+          "selectionId": {
+            "type": "integer"
+          },
+          "handicap": {
+            "type": "number"
+          },
+          "runnerName": {
+            "type": "string"
+          },
+          "runnerStatus": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "winRunnerOdds": {
+            "$ref": "#/components/schemas/Odds"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Market": {
+        "type": "object",
+        "properties": {
+          "marketId": {
+            "type": "string",
+            "description": "Opaque market identifier. Decimal-looking values must be retained as strings."
+          },
+          "eventId": {
+            "type": "integer"
+          },
+          "eventTypeId": {
+            "type": "integer"
+          },
+          "competitionId": {
+            "type": "integer"
+          },
+          "marketName": {
+            "type": "string"
+          },
+          "marketType": {
+            "type": "string"
+          },
+          "marketTime": {
+            "type": "string",
+            "description": "An ISO timestamp was observed. Source timestamps may differ across services."
+          },
+          "inPlay": {
+            "type": "boolean"
+          },
+          "marketStatus": {
+            "type": "string"
+          },
+          "bettingType": {
+            "type": "string"
+          },
+          "runners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Runner"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "Attachments": {
+        "type": "object",
+        "properties": {
+          "eventTypes": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/EventType"
+            }
+          },
+          "competitions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Competition"
+            }
+          },
+          "events": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "markets": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Market"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "Tab": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The original JSON type is retained; string conversion is used only for dictionary lookup."
+          },
+          "title": {
+            "type": "string"
+          },
+          "counter": {
+            "type": "integer"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "description": "The original JSON type is retained; string conversion is used only for dictionary lookup."
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "isSameGameMulti": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "layout": {
+            "type": "object",
+            "properties": {
+              "defaultTab": {
+                "type": [
+                  "integer",
+                  "string"
+                ],
+                "description": "The original JSON type is retained; string conversion is used only for dictionary lookup."
+              },
+              "tabsDisplayOrder": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "description": "The original JSON type is retained; string conversion is used only for dictionary lookup."
+                }
+              },
+              "tabs": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/Tab"
+                }
+              },
+              "cards": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "attachments": {
+            "$ref": "#/components/schemas/Attachments"
+          }
+        },
+        "additionalProperties": true
+      },
+      "ApplicationContext": {
+        "type": "object",
+        "properties": {
+          "EVENT_TYPES": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "eventTypeName": {
+                  "type": "string"
+                },
+                "eventTypeId": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "eventTypes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "eventTypeId": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "AZ_BETTING": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "QUICK_LINKS": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rangeType": {
+                  "type": "string"
+                },
+                "displayOrder": {
+                  "type": "number"
+                },
+                "id": {
+                  "type": "number"
+                },
+                "linkIdentifier": {
+                  "type": "object",
+                  "properties": {
+                    "options": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "linkType": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "POPULAR_BETTING": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number"
+                },
+                "linkIdentifier": {
+                  "type": "object",
+                  "properties": {
+                    "options": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    "appPageId": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "linkType": {
+                  "type": "string"
+                },
+                "iconId": {
+                  "type": "string"
+                },
+                "displayOrder": {
+                  "type": "number"
+                },
+                "target": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "TEASER_COMPS": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "events": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "competitions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Competition"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "InPlayCounter": {
+        "type": "object",
+        "properties": {
+          "counter": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      },
+      "TrendingSearch": {
+        "type": "object",
+        "properties": {
+          "trendingTerms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "Search": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "header": {
+                "type": "object",
+                "properties": {
+                  "found": {
+                    "type": "number"
+                  },
+                  "pageSize": {
+                    "type": "number"
+                  },
+                  "startIndex": {
+                    "type": "number"
+                  },
+                  "query": {
+                    "type": "string"
+                  },
+                  "selectedTab": {
+                    "type": "string"
+                  },
+                  "totalResults": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "tabs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "pills": {
+                "type": "array",
+                "items": {},
+                "description": "Only an empty array was retained; item shape was not established."
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "subtype": {
+                      "type": "string"
+                    },
+                    "resultId": {
+                      "type": "number"
+                    },
+                    "startDate": {
+                      "type": "string"
+                    },
+                    "sport": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    "competition": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    "eventId": {
+                      "type": "number"
+                    },
+                    "display": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "competitionId": {
+                            "type": "number"
+                          },
+                          "marketLayoutTemplate": {
+                            "type": "string"
+                          },
+                          "rows": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "eventId": {
+                                  "type": "number"
+                                },
+                                "marketIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "additionalProperties": true
+                            }
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "attachments": {
+                "$ref": "#/components/schemas/Attachments"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "MarketPricesRequest": {
+        "type": "object",
+        "properties": {
+          "marketIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque market identifier. Decimal-looking values must be retained as strings."
+            }
+          }
+        },
+        "additionalProperties": true,
+        "description": "marketIds was included in successful requests. An empty array was accepted; omission of this field was not tested."
+      },
+      "MarketPrice": {
+        "type": "object",
+        "properties": {
+          "marketId": {
+            "type": "string",
+            "description": "Opaque market identifier. Decimal-looking values must be retained as strings."
+          },
+          "inplay": {
+            "type": "boolean"
+          },
+          "marketStatus": {
+            "type": "string"
+          },
+          "bettingType": {
+            "type": "string"
+          },
+          "betDelay": {
+            "type": "number"
+          },
+          "turnInPlayEnabled": {
+            "type": "boolean"
+          },
+          "livePriceAvailable": {
+            "type": "boolean"
+          },
+          "runnerDetails": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "selectionId": {
+                  "type": "integer"
+                },
+                "runnerOrder": {
+                  "type": "integer"
+                },
+                "handicap": {
+                  "type": "number"
+                },
+                "runnerStatus": {
+                  "type": "string"
+                },
+                "winRunnerOdds": {
+                  "$ref": "#/components/schemas/Odds"
+                },
+                "previousWinRunnerOdds": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Odds"
+                  },
+                  "description": "Previous odds were returned when priceHistory was set to 1 or 10. No timestamp fields were captured. Empty arrays also occurred. Retention, maximum depth, and completeness remain unknown."
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "ScoreAndStats": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "eventId": {
+              "type": "string"
+            },
+            "americanFootballDetails": {
+              "type": "object",
+              "properties": {
+                "home": {
+                  "type": "object",
+                  "properties": {
+                    "score": {
+                      "type": "number"
+                    },
+                    "pointsPerPeriod": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "away": {
+                  "type": "object",
+                  "properties": {
+                    "score": {
+                      "type": "number"
+                    },
+                    "pointsPerPeriod": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "possession": {
+                  "type": "string"
+                },
+                "currentPeriod": {
+                  "type": "integer"
+                },
+                "periodRemainingTimeMilliseconds": {
+                  "type": "number"
+                },
+                "isInRedzone": {
+                  "type": "boolean"
+                },
+                "situation": {
+                  "type": "string"
+                },
+                "clock": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            },
+            "playerProps": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "current": {
+                    "type": "number"
+                  },
+                  "dataFrom": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "selections": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            },
+            "mediaTypesByChannel": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "FdxScore": {
+        "type": "object",
+        "properties": {
+          "openDate": {
+            "type": "string"
+          },
+          "homeTeam": {
+            "type": "object",
+            "properties": {
+              "shortName": {
+                "type": "string"
+              },
+              "abbrName": {
+                "type": "string"
+              },
+              "record": {
+                "type": "string"
+              },
+              "ranking": {
+                "type": "number"
+              },
+              "logo": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "awayTeam": {
+            "type": "object",
+            "properties": {
+              "shortName": {
+                "type": "string"
+              },
+              "abbrName": {
+                "type": "string"
+              },
+              "record": {
+                "type": "string"
+              },
+              "ranking": {
+                "type": "number"
+              },
+              "logo": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "score": {
+            "type": "object",
+            "properties": {
+              "home": {
+                "type": "number"
+              },
+              "away": {
+                "type": "number"
+              },
+              "timeoutsRemaining": {
+                "type": "object",
+                "properties": {
+                  "home": {
+                    "type": "number"
+                  },
+                  "away": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "timeoutsTotal": {
+                "type": "number"
+              },
+              "scorePerPeriod": {
+                "type": "object",
+                "properties": {
+                  "Q1": {
+                    "type": "object",
+                    "properties": {
+                      "home": {
+                        "type": "number"
+                      },
+                      "away": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "Q2": {
+                    "type": "object",
+                    "properties": {
+                      "home": {
+                        "type": "number"
+                      },
+                      "away": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "Q3": {
+                    "type": "object",
+                    "properties": {
+                      "home": {
+                        "type": "number"
+                      },
+                      "away": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "Q4": {
+                    "type": "object",
+                    "properties": {
+                      "home": {
+                        "type": "number"
+                      },
+                      "away": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "additionalProperties": true
+              },
+              "location": {
+                "type": "string"
+              },
+              "clock": {
+                "type": "string"
+              },
+              "break": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "possession": {
+                "type": "string"
+              },
+              "isRedZone": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          },
+          "comp": {
+            "type": "string"
+          },
+          "mediaTypes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "mediaType": {
+                    "type": "string"
+                  },
+                  "vizType": {
+                    "type": "string"
+                  },
+                  "contentType": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          "playerProps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "externalMarketId": {
+                  "type": "string"
+                },
+                "current": {
+                  "type": "number"
+                },
+                "selections": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "FdxStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "isBoxScoreAvailable": {
+            "type": "boolean"
+          },
+          "isPbpAvailable": {
+            "type": "boolean"
+          },
+          "isQuickBetsAvailable": {
+            "type": "boolean"
+          },
+          "isScoreAvailable": {
+            "type": "boolean"
+          },
+          "comp": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "scheduled": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "StreamDetails": {
+        "type": "array",
+        "items": {},
+        "description": "Only an empty array was observed. The item schema has not been established."
+      },
+      "LiveStats": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "competition": {
+              "type": "string"
+            },
+            "eventId": {
+              "type": "number"
+            },
+            "competitionId": {
+              "type": "number"
+            },
+            "selections": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "selectionId": {
+                    "type": "number"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "homeOrAway": {
+                    "type": "string"
+                  },
+                  "primaryColor": {
+                    "type": "string"
+                  },
+                  "secondaryColor": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "widgets": {
+              "type": "object",
+              "properties": {
+                "spread": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "hasPlacedBets": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "bet": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "selectionId": {
+                                "type": "string"
+                              },
+                              "percentage": {
+                                "type": "number"
+                              }
+                            },
+                            "additionalProperties": true
+                          }
+                        },
+                        "money": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "selectionId": {
+                                "type": "string"
+                              },
+                              "percentage": {
+                                "type": "number"
+                              }
+                            },
+                            "additionalProperties": true
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "lastFiveGames": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "selections": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "SeasonData": {
+        "type": "object",
+        "properties": {
+          "rankings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "FacetRequest": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "object",
+            "properties": {
+              "competitionIds": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "contentGroup": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "type": "string"
+                  },
+                  "regionCode": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "marketLevels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "maxResults": {
+                "type": "number"
+              },
+              "productTypes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "selectBy": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "facets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "next": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "FacetResponse": {
+        "type": "object",
+        "properties": {
+          "facets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "object",
+                        "properties": {
+                          "competitionId": {
+                            "type": "number"
+                          },
+                          "eventId": {
+                            "type": "number"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "cardinality": {
+                        "type": "number"
+                      },
+                      "next": {
+                        "type": "object",
+                        "properties": {
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string"
+                                },
+                                "cardinality": {
+                                  "type": "number"
+                                }
+                              },
+                              "additionalProperties": true
+                            }
+                          },
+                          "totalResults": {
+                            "type": "number"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "totalResults": {
+                  "type": "number"
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "results": {
+            "type": "array",
+            "items": {},
+            "description": "Only an empty array was observed with maxResults=0; item shape was not established."
+          },
+          "attachments": {
+            "$ref": "#/components/schemas/Attachments"
+          }
+        },
+        "additionalProperties": true
+      },
+      "PopularEvent": {
+        "type": "object",
+        "properties": {
+          "popularBettingOpportunities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "bettingOpportunityId": {
+                  "type": "string"
+                },
+                "totalBets": {
+                  "type": "number"
+                },
+                "eventId": {
+                  "type": "number"
+                },
+                "competitionId": {
+                  "type": "number"
+                },
+                "isEditable": {
+                  "type": "boolean"
+                },
+                "selections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "marketId": {
+                        "type": "string"
+                      },
+                      "selectionId": {
+                        "type": "number"
+                      },
+                      "isSelectionEditable": {
+                        "type": "boolean"
+                      },
+                      "preferredRunnerName": {
+                        "type": "string"
+                      },
+                      "preferredMarketName": {
+                        "type": "string"
+                      },
+                      "teamLogo": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "americanOdds": {
+                  "type": "number"
+                },
+                "decimalOdds": {
+                  "type": "number"
+                },
+                "trueOdds": {
+                  "type": "number"
+                },
+                "isManuallyCreated": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "Promotions": {
+        "type": "object",
+        "properties": {
+          "promotions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "promoCode": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "showTimeLeft": {
+                  "type": "boolean"
+                },
+                "combinedEndDate": {
+                  "type": "string"
+                },
+                "products": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "placements": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "type": "object",
+                  "properties": {
+                    "promoCodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "analyticsModule": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "UserGeolocation": {
+        "type": "object",
+        "properties": {
+          "countryCode": {
+            "type": "string"
+          },
+          "subDivisionCode": {
+            "type": "string"
+          },
+          "dmaId": {
+            "description": "Only null was observed."
+          }
+        },
+        "additionalProperties": true
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "QuoteRunnerRef": {
+        "type": "object",
+        "properties": {
+          "marketId": {
+            "type": "string"
+          },
+          "selectionId": {
+            "type": "number"
+          },
+          "handicap": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": true
+      },
+      "QuoteBetLeg": {
+        "type": "object",
+        "properties": {
+          "legType": {
+            "type": "string"
+          },
+          "betRunners": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "runner": {
+                  "$ref": "#/components/schemas/QuoteRunnerRef"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "properties": {
+          "betLegs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteBetLeg"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "QuoteRunnerOdds": {
+        "type": "object",
+        "properties": {
+          "runner": {
+            "$ref": "#/components/schemas/QuoteRunnerRef"
+          },
+          "runnerOptions": {
+            "type": "array",
+            "items": {},
+            "description": "Only empty arrays were observed; the item contract was not established."
+          },
+          "odds": {
+            "$ref": "#/components/schemas/Odds"
+          },
+          "canBeBanker": {
+            "type": "boolean"
+          },
+          "isBanker": {
+            "type": "boolean"
+          },
+          "noCombiId": {
+            "type": "number"
+          },
+          "inplay": {
+            "type": "boolean"
+          },
+          "availablePriceTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "combinationGroups": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "QuoteFailure": {
+        "type": "object",
+        "properties": {
+          "failedRunner": {
+            "$ref": "#/components/schemas/QuoteRunnerRef"
+          },
+          "failureCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "QuoteCombination": {
+        "type": "object",
+        "properties": {
+          "betType": {
+            "type": "string"
+          },
+          "legCombinations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "legType": {
+                  "type": "string"
+                },
+                "runners": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuoteRunnerRef"
+                  }
+                },
+                "outcomes": {
+                  "type": "array",
+                  "items": {},
+                  "description": "Only empty arrays were observed; the item contract was not established."
+                },
+                "legGroup": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "canPlaceEachwayBet": {
+            "type": "boolean"
+          },
+          "numLines": {
+            "type": "integer"
+          },
+          "betMinStake": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "betMaxStake": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "averageOdds": {
+            "type": "number"
+          },
+          "winAverageOdds": {
+            "type": "number"
+          },
+          "winAvgOdds": {
+            "$ref": "#/components/schemas/Odds"
+          },
+          "applicablePromotions": {
+            "type": "array",
+            "items": {},
+            "description": "Only empty arrays were observed; the item contract was not established."
+          },
+          "hasCashout": {
+            "type": "boolean"
+          },
+          "hasEWCashout": {
+            "type": "boolean"
+          },
+          "isSGM": {
+            "type": "boolean"
+          },
+          "betMaxPayout": {
+            "type": "number"
+          },
+          "betMinStakeIncrement": {
+            "type": "number"
+          },
+          "availableEdges": {
+            "type": "array",
+            "items": {},
+            "description": "Only empty arrays were observed; the item contract was not established."
+          },
+          "edgeOffers": {
+            "type": "array",
+            "items": {},
+            "description": "Only empty arrays were observed; the item contract was not established."
+          },
+          "bonusWalletConditions": {
+            "type": "array",
+            "items": {},
+            "description": "Only empty arrays were observed; the item contract was not established."
+          },
+          "hasBonusMoney": {
+            "type": "boolean"
+          },
+          "availableOptions": {
+            "type": "array",
+            "items": {},
+            "description": "Only empty arrays were observed; the item contract was not established."
+          },
+          "extraCharges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "type": "string"
+                },
+                "percentage": {
+                  "type": "number"
+                },
+                "eligibility": {
+                  "type": "object",
+                  "properties": {
+                    "eligibleRunners": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/QuoteRunnerRef"
+                      }
+                    },
+                    "minStake": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "betReference": {
+            "type": "string",
+            "description": "An opaque server quote reference was observed when scope was omitted. Expiry and replay semantics were not established."
+          },
+          "combinationGroup": {
+            "type": "integer"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "QuoteResponse": {
+        "type": "object",
+        "properties": {
+          "betCombinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteCombination"
+            }
+          },
+          "promotions": {
+            "type": "array",
+            "items": {},
+            "description": "Only empty arrays were observed; the item contract was not established."
+          },
+          "runnerOdds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteRunnerOdds"
+            }
+          },
+          "winRunnerOdds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteRunnerOdds"
+            }
+          },
+          "betFailures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteFailure"
+            }
+          },
+          "legFailures": {
+            "type": "array",
+            "items": {},
+            "description": "Only empty arrays were observed; the item contract was not established."
+          },
+          "maxPayout": {
+            "type": "number"
+          },
+          "respCode": {
+            "type": "string"
+          },
+          "hasBonusMoney": {
+            "type": "boolean"
+          },
+          "limits": {
+            "type": "array",
+            "items": {},
+            "description": "Only empty arrays were observed; the item contract was not established."
+          },
+          "alternativeScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "FixedOddsFault": {
+        "type": "object",
+        "properties": {
+          "faultcode": {
+            "type": "string"
+          },
+          "faultstring": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "object",
+            "properties": {
+              "exceptionname": {
+                "type": "string"
+              },
+              "FixedOddsBettingTransactionalException": {
+                "type": "object",
+                "properties": {
+                  "errorCode": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "FdxEventInitialState": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "object",
+            "properties": {
+              "odds": {
+                "type": "object",
+                "properties": {
+                  "defaultTab": {
+                    "anyOf": [
+                      {
+                        "type": [
+                          "integer",
+                          "string"
+                        ],
+                        "description": "The original JSON type is retained; string conversion is used only for dictionary lookup."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tabsDisplayOrder": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "integer",
+                            "string"
+                          ],
+                          "description": "The original JSON type is retained; string conversion is used only for dictionary lookup."
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tabs": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "$ref": "#/components/schemas/Tab"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cards": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "marketBlurbs": {
+                    "description": "A dictionary or null was observed; detailed blurbs were not modeled."
+                  },
+                  "page": {
+                    "description": "Page metadata or null was observed."
+                  }
+                },
+                "additionalProperties": true
+              },
+              "boxScore": {
+                "type": "object",
+                "properties": {
+                  "isAvailable": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "description": "Only null was observed; nonempty box-score data was not established."
+                  }
+                },
+                "additionalProperties": true
+              },
+              "playByPlay": {
+                "type": "object",
+                "properties": {
+                  "isAvailable": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "description": "Only null was observed; nonempty play-by-play data was not established."
+                  }
+                },
+                "additionalProperties": true
+              },
+              "homeTeam": {
+                "type": "object",
+                "properties": {
+                  "shortName": {
+                    "type": "string"
+                  },
+                  "abbrName": {
+                    "type": "string"
+                  },
+                  "logo": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "awayTeam": {
+                "type": "object",
+                "properties": {
+                  "shortName": {
+                    "type": "string"
+                  },
+                  "abbrName": {
+                    "type": "string"
+                  },
+                  "logo": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "openDate": {
+                "type": "string"
+              },
+              "mediaTypes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mediaType": {
+                      "type": "string"
+                    },
+                    "vizType": {
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "priority": {
+                      "type": "number"
+                    },
+                    "vizIcon": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "attachments": {
+            "type": "object",
+            "properties": {
+              "eventTypes": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/EventType"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "competitions": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/Competition"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "events": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/Event"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "markets": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/Market"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "layoutConfig": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "defaultSelected": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "showPreLive": {
+                        "type": "boolean"
+                      },
+                      "showLoggedOut": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "config": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "eventInfo": {
+            "type": "object",
+            "properties": {
+              "selectedPill": {
+                "type": "string"
+              },
+              "isInPlay": {
+                "type": "boolean"
+              },
+              "eventId": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "competitionId": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "eventTypeId": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "comp": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "_error": {
+            "type": "string",
+            "description": "An application error was observed inside an HTTP 200 response. Successful HTTP status alone does not establish usable event data."
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

@@ -1,0 +1,568 @@
+{
+  "schemaVersion": 2,
+  "purpose": "Source-derived client contracts are retained separately from the observed OpenAPI operations. Server acceptance and requiredness are not inferred from client behavior.",
+  "observedOpenApi": "openapi.json",
+  "observedCatalog": "catalog.json",
+  "endpoints": [
+    {
+      "id": "quoteBets",
+      "method": "POST",
+      "service": "SIB",
+      "host": "https://sib.nj.sportsbook.fanduel.com",
+      "path": "/api/sports/fixedodds/transactional/v1/implyBets",
+      "contractBasis": "standalone_replayed"
+    },
+    {
+      "id": "getEventInitialState",
+      "method": "GET",
+      "host": "https://fdx-api.sportsbook.fanduel.com",
+      "path": "/api/v1/event-page/{eventId}/initial-state/{region}",
+      "contractBasis": "standalone_replayed"
+    },
+    {
+      "id": "sourceQuoteChoices",
+      "method": "GET",
+      "service": "QIB",
+      "host": "https://qib.sportsbook.fanduel.com",
+      "path": "/api/sports/fixedodds/transactional/v1/quoteChoices",
+      "contractBasis": "public_client_source_only"
+    },
+    {
+      "id": "sourceCombineChoices",
+      "method": "POST",
+      "service": "QIB or QIB_BS",
+      "host": "https://qib.sportsbook.fanduel.com",
+      "alternateHost": "https://qib.{STATE}.sportsbook.fanduel.com",
+      "path": "/api/sports/fixedodds/transactional/v1/combineChoices",
+      "contractBasis": "public_client_source_only"
+    },
+    {
+      "id": "sourceChapiQuote",
+      "method": "POST",
+      "host": "https://api.sportsbook.fanduel.com",
+      "path": "/chapi/v2/quotes",
+      "contractBasis": "public_client_source_only"
+    },
+    {
+      "id": "sourcePlaceBet",
+      "method": "POST",
+      "service": "SPB",
+      "host": "https://spb.{STATE}.sportsbook.fanduel.com",
+      "path": "/api/sports/fixedodds/transactional/v1/placeBet",
+      "contractBasis": "public_client_source_only"
+    },
+    {
+      "id": "sourcePlaceChoiceBet",
+      "method": "POST",
+      "service": "QPB",
+      "host": "https://qpb.{STATE}.sportsbook.fanduel.com",
+      "path": "/api/sports/fixedodds/transactional/v1/placeChoiceBet",
+      "contractBasis": "public_client_source_only"
+    },
+    {
+      "id": "sourceSearchPersonalBets",
+      "method": "GET",
+      "host": "https://api.sportsbook.fanduel.com",
+      "path": "/my-bets/search-bets",
+      "contractBasis": "public_client_source_only"
+    },
+    {
+      "id": "sourceSearchPersonalBetsV2",
+      "method": "GET",
+      "host": "https://api.sportsbook.fanduel.com",
+      "path": "/my-bets/v2/search-bets",
+      "contractBasis": "public_client_source_only"
+    },
+    {
+      "id": "pirGetMarketPrices",
+      "method": "POST",
+      "host": "https://pir.nj.sportsbook.fanduel.com",
+      "path": "/graphql",
+      "contractBasis": "unauthenticated_rejected"
+    }
+  ],
+  "contracts": {
+    "quotes": {
+      "clientFlags": {
+        "requiresAuth": true,
+        "requiresApplicationKey": true,
+        "requiresCohort": true,
+        "withCredentials": false
+      },
+      "sourceAuthBehavior": "An auth token is requested, but X-Authentication is added only when a nonempty token is returned. Server account-auth requirements were not inferred from requiresAuth.",
+      "sourceApplicationHeader": "X-Application",
+      "sourceCohortHeaders": [
+        "x-cc",
+        "x-ccs"
+      ],
+      "choiceEndpoints": [
+        {
+          "method": "GET",
+          "host": "https://qib.sportsbook.fanduel.com",
+          "path": "/api/sports/fixedodds/transactional/v1/quoteChoices",
+          "query": {
+            "hwm": "<highWaterMark string>",
+            "choices": "<comma-separated current choice IDs>",
+            "eventId": "<rampEventId>"
+          },
+          "sourceAuthRequested": false,
+          "sourceRegionRequired": true,
+          "sourceAppKeyRequested": true,
+          "verification": "public_client_source_only"
+        },
+        {
+          "method": "POST",
+          "host": "https://qib.sportsbook.fanduel.com",
+          "alternateHost": "https://qib.{STATE}.sportsbook.fanduel.com",
+          "path": "/api/sports/fixedodds/transactional/v1/combineChoices",
+          "queryRule": "pricePolicy=BS on QIB_BS when requiresQIBPricePolicy is true; absent on QIB otherwise",
+          "body": {
+            "choices": [
+              {
+                "choiceId": "<current choice ID>",
+                "hwm": "<experience.logicalClock.price>",
+                "eventId": "<experience.rampEventId>"
+              }
+            ]
+          },
+          "sourceAuthRequested": true,
+          "sourceRegionRequired": true,
+          "sourceAppKeyRequested": true,
+          "verification": "public_client_source_only"
+        },
+        {
+          "method": "POST",
+          "host": "https://api.sportsbook.fanduel.com/chapi",
+          "path": "/v2/quotes",
+          "body": "Pass-through t; complete caller shape not established",
+          "sourceAuthRequested": false,
+          "sourceRegionRequired": true,
+          "sourceAppKeyRequested": true,
+          "sourceVersionRequired": true,
+          "verification": "public_client_source_only"
+        }
+      ],
+      "responseCaution": "Successful SGP and SGP_MULTIPLES combinations coexisted with INVALID_COMBINATION failures. Requested runner coverage and combination type must be checked; any-failure and first-combination shortcuts are invalid.",
+      "requestModes": [
+        {
+          "name": "selection",
+          "legType": "SIMPLE_SELECTION",
+          "runnerExample": {
+            "marketId": "${MARKET_ID}",
+            "selectionId": "${SELECTION_ID}"
+          },
+          "optionalLegFields": {
+            "options": [
+              {
+                "optionType": "<selectedPitcher>"
+              }
+            ]
+          }
+        },
+        {
+          "name": "outcome",
+          "legType": "SIMPLE_OUTCOME",
+          "outcomeExample": {
+            "id": "<choiceId from current CHAPI experience>",
+            "hwm": 123
+          },
+          "note": "Synthetic shape only; actual hwm is parsed from the current choice logical clock. No successful response was observed for this mode."
+        }
+      ]
+    },
+    "placement": {
+      "limitations": [
+        "Only public client code was inspected. No placement request, including a dry-run request, was made.",
+        "Server-requiredness, actual server code emission, field types, expiry, and duplicate-suppression guarantees were not established. Client-declared response-code strings were recovered separately.",
+        "Field semantics are retained as descriptions; executable placement templates and credentials were not included."
+      ],
+      "operations": [
+        {
+          "id": "source_place_fixedodds_bet",
+          "service": "SPB",
+          "host": "https://spb.{STATE}.sportsbook.fanduel.com",
+          "method": "POST",
+          "path": "/api/sports/fixedodds/transactional/v1/placeBet",
+          "explicitQueryParameters": [],
+          "clientFlags": {
+            "requiresAuth": true,
+            "requiresApplicationKey": true,
+            "requiresGeoComply": true,
+            "requiresCohort": true
+          },
+          "bodyFieldSemantics": {
+            "customerRef": "A stored client reference is reused or a UUID-shaped reference is generated. Server idempotency guarantees were not established.",
+            "acceptLowerOdds": "The current user odds-acceptance preference is copied.",
+            "useAvailableBonus": "The bonus preference and available bonus balance are evaluated by the client.",
+            "dryRun": "False is hard-coded in the SPB wrappers. A simulation mode was not tested.",
+            "betDefinitions": "Quote-backed wager definitions are serialized."
+          },
+          "betDefinitionFieldSemantics": {
+            "betReference": "A quote response reference is copied.",
+            "betType": "A quoted bet type is copied.",
+            "betNo": "A client counter is assigned.",
+            "stakePerLine": "The numeric wager-entry value is copied.",
+            "winExpectedOdds": "Quoted true odds or selected teaser-offer true odds are retained.",
+            "legs": "Active selections are serialized with marketId, selectionId, handicap, expected fractional odds, options, and edge contexts.",
+            "edges": "Selected reward or teaser edges are copied; live price boosts are normalized.",
+            "wallets": "Selected bonus wallet identifiers, amounts, types, and nonredeemable amounts are conditionally included.",
+            "appliedRewards": "Selected eligible reward identifiers are conditionally included.",
+            "extraCharges": "Quoted/selected fees and protection charges are conditionally included."
+          },
+          "headerMechanisms": [
+            {
+              "name": "X-Authentication",
+              "valueOrigin": "Account manager session token, obtained after pending session checks settle",
+              "condition": "requiresAuth and a nonempty token"
+            },
+            {
+              "name": "X-Application",
+              "valueOrigin": "runtimeEnv.getApiKey(FANDUEL) or apiKeyOverride",
+              "condition": "requiresApplicationKey"
+            },
+            {
+              "name": "X-Geo-Packet",
+              "valueOrigin": "Current product geolocation.jwt selected from Redux",
+              "condition": "requiresGeoComply; name may be overridden"
+            },
+            {
+              "name": "x-ccs or x-cc",
+              "valueOrigin": "Base64-encoded configured cohort name",
+              "condition": "requiresCohort and applicable configured cohort"
+            }
+          ],
+          "dependency": "Quoted combinations and betReference values are obtained through SIB implyBets.",
+          "responsePropertiesRead": [
+            "respCode",
+            "failureReason",
+            "result"
+          ],
+          "resultPropertiesRead": [
+            "betNo",
+            "resultCode",
+            "betReceiptId",
+            "betId",
+            "betPlacedTime",
+            "totalStake",
+            "totalPotentialWin",
+            "betPrice",
+            "originalBetPrice",
+            "runners",
+            "legs",
+            "numLines",
+            "betModifiers",
+            "wallets",
+            "extraCharges"
+          ],
+          "evidenceLevel": "public_client_source_inspection_only",
+          "executed": false
+        },
+        {
+          "id": "source_place_outcome_bet_via_spb",
+          "service": "SPB",
+          "host": "https://spb.{STATE}.sportsbook.fanduel.com",
+          "method": "POST",
+          "path": "/api/sports/fixedodds/transactional/v1/placeBet",
+          "explicitQueryParameters": [],
+          "clientFlags": {
+            "requiresAuth": true,
+            "requiresApplicationKey": true,
+            "requiresGeoComply": true,
+            "requiresCohort": true
+          },
+          "bodyFieldSemantics": {
+            "customerRef": "A stored client reference is reused or a UUID-shaped reference is generated. Server idempotency guarantees were not established.",
+            "acceptLowerOdds": "The current user odds-acceptance preference is copied.",
+            "useAvailableBonus": "The bonus preference and available bonus balance are evaluated by the client.",
+            "dryRun": "False is hard-coded in the SPB wrappers. A simulation mode was not tested.",
+            "betDefinitions": "Quote-backed wager definitions are serialized."
+          },
+          "variantSemantics": {
+            "betDefinitionsChoices": "Choice definitions are transformed into betDefinitions.",
+            "legs.legType": "SIMPLE_OUTCOME is assigned.",
+            "legs.betRunners.outcome": "choiceId and hwm are copied to id and hwm.",
+            "legs.winExpectedOdds": "Fractional numerator/denominator values are retained when available; otherwise null is supplied.",
+            "wallets": "walletId, amount, type, and nonRedeemableAmount are copied.",
+            "extraCharges": "Extra charges are retained."
+          },
+          "responsePropertiesRead": [
+            "respCode",
+            "failureReason",
+            "result"
+          ],
+          "evidenceLevel": "public_client_source_inspection_only",
+          "executed": false
+        },
+        {
+          "id": "source_place_choice_bet",
+          "service": "QPB",
+          "host": "https://qpb.{STATE}.sportsbook.fanduel.com",
+          "method": "POST",
+          "path": "/api/sports/fixedodds/transactional/v1/placeChoiceBet",
+          "explicitQueryParameters": [],
+          "clientFlags": {
+            "requiresAuth": true,
+            "requiresApplicationKey": true,
+            "requiresGeoComply": true
+          },
+          "bodyFieldSemantics": {
+            "betDefinitionsChoices": "Each choice definition is copied after extraCharges is removed and betFee is derived.",
+            "otherFields": "Remaining input fields are passed through; a complete constructor contract was not established by this wrapper."
+          },
+          "responseHandling": "response.data is returned without conventional receipt normalization.",
+          "evidenceLevel": "public_client_source_inspection_only",
+          "executed": false
+        }
+      ],
+      "knownClientCodeStrings": {
+        "topLevel": {
+          "SUCCESS": "SUCCESS",
+          "BET_PLACEMENT_FAILURE": "BET_PLACEMENT_FAILURE",
+          "UNAUTHORIZED": "UNAUTHORIZED",
+          "NETWORK_FAILURE": "NETWORK_FAILURE",
+          "CLIENT_VALIDATION_FAILURE": "CLIENT_VALIDATION_FAILURE"
+        },
+        "result": {
+          "SUCCESS": "SUCCESS",
+          "GENERAL_FAILURE": "GENERAL_FAILURE",
+          "REQUESTED_PRICE_NOT_AVAILABLE": "REQUESTED_PRICE_NOT_AVAILABLE",
+          "INSUFFICIENT_FUNDS": "INSUFFICIENT_FUNDS",
+          "INSUFFICIENT_LIVE_FUNDS": "INSUFFICIENT_LIVE_FUNDS",
+          "OVER_LOSS_LIMIT": "OVER_LOSS_LIMIT",
+          "OVER_STAKE_LIMIT": "OVER_STAKE_LIMIT",
+          "INVALID_PROTECTION_STATUS": "INVALID_PROTECTION_STATUS",
+          "ACCOUNT_SUSPENDED_KYC": "ACCOUNT_SUSPENDED_KYC",
+          "ACCOUNT_SUSPENDED": "ACCOUNT_SUSPENDED",
+          "SELF_EXCLUSION": "SELF_EXCLUSION",
+          "BET_PLACEMENT_RUNNER_FAILURE": "BET_PLACEMENT_RUNNER_FAILURE",
+          "MULTIPLE_PRICE_NOT_AVAILABLE": "MULTIPLE_PRICE_NOT_AVAILABLE",
+          "OTHER_FAILURE_IN_REQUEST": "OTHER_FAILURE_IN_REQUEST",
+          "ELIGIBILITY_REJECTION": "ELIGIBILITY_REJECTION",
+          "GEOLOCATION_FAILURE": "GEOLOCATION_FAILURE",
+          "STAKE_BELOW_MINIMUM_ALLOWED": "STAKE_BELOW_MINIMUM_ALLOWED",
+          "STAKE_ABOVE_MAXIMUM_ALLOWED": "STAKE_ABOVE_MAXIMUM_ALLOWED",
+          "INVALID_BET_TYPE": "INVALID_BET_TYPE",
+          "INVALID_LEG_TYPE": "INVALID_LEG_TYPE",
+          "STARTING_PRICE_NOT_AVAILABLE": "STARTING_PRICE_NOT_AVAILABLE",
+          "LIVE_PRICE_NOT_AVAILABLE": "LIVE_PRICE_NOT_AVAILABLE",
+          "PROMOTION_CANNOT_BE_USED": "PROMOTION_CANNOT_BE_USED",
+          "PROMOTION_NOT_COMBINABLE": "PROMOTION_NOT_COMBINABLE",
+          "EACHWAY_NOT_AVAILABLE": "EACHWAY_NOT_AVAILABLE",
+          "ACCA_INSURANCE_NOT_AVAILABLE": "ACCA_INSURANCE_NOT_AVAILABLE",
+          "GUARANTEED_PRICE_NOT_AVAILABLE": "GUARANTEED_PRICE_NOT_AVAILABLE",
+          "INVALID_BET_COMBINATION": "INVALID_BET_COMBINATION",
+          "REQUESTED_EACHWAY_PLACES_NOT_AVAILABLE": "REQUESTED_EACHWAY_PLACES_NOT_AVAILABLE",
+          "EDGE_TERMS_NOT_AVAILABLE": "EDGE_TERMS_NOT_AVAILABLE",
+          "WALLET_AMOUNTS_CONSTRAINT_ERROR": "WALLET_AMOUNTS_CONSTRAINT_ERROR",
+          "PAYOUT_ABOVE_MAXIMUM_ALLOWED": "PAYOUT_ABOVE_MAXIMUM_ALLOWED",
+          "LINES_ABOVE_MAXIMUM_ALLOWED": "LINES_ABOVE_MAXIMUM_ALLOWED",
+          "INVALID_BET_DEFINITION": "INVALID_BET_DEFINITION",
+          "PRICE_BOOST_TOKEN_NOT_AVAILABLE": "PRICE_BOOST_TOKEN_NOT_AVAILABLE",
+          "WALLET_EXPIRED": "WALLET_EXPIRED",
+          "TERMS_NOT_ACCEPTED": "TERMS_NOT_ACCEPTED",
+          "REQUESTED_FEE_NOT_AVAILABLE": "REQUESTED_FEE_NOT_AVAILABLE",
+          "DUPLICATE_BET": "DUPLICATE_BET"
+        },
+        "runner": {
+          "REQUESTED_HANDICAP_NOT_AVAILABLE": "REQUESTED_HANDICAP_NOT_AVAILABLE",
+          "MARKET_SUSPENDED": "MARKET_SUSPENDED",
+          "RUNNER_SUSPENDED": "RUNNER_SUSPENDED",
+          "MARKET_NOT_FOUND": "MARKET_NOT_FOUND",
+          "SELECTION_NOT_FOUND": "SELECTION_NOT_FOUND",
+          "REQUESTED_PRICE_NOT_AVAILABLE": "REQUESTED_PRICE_NOT_AVAILABLE",
+          "IMPOSSIBLE_SAME_MARKET_COMBINATION": "IMPOSSIBLE_SAME_MARKET_COMBINATION",
+          "NOT_ELIGIBLE_SGM_SELECTION": "NOT_ELIGIBLE_SGM_SELECTION",
+          "INVALID_SGM_COMBINATION": "INVALID_SGM_COMBINATION",
+          "INVALID_SGM_COMBINATION_SINGLE_ODDS": "INVALID_SGM_COMBINATION_SINGLE_ODDS",
+          "SELECTION_BLOCKED_FOR_USER_COUNTRY": "SELECTION_BLOCKED_FOR_USER_COUNTRY",
+          "INVALID_TEASER_COMBINATION": "INVALID_TEASER_COMBINATION",
+          "TEASER_PRICE_NOT_AVAILABLE": "TEASER_PRICE_NOT_AVAILABLE",
+          "PRICE_BOOST_PRICE_NOT_AVAILABLE": "PRICE_BOOST_PRICE_NOT_AVAILABLE",
+          "INVALID_COMBINATION": "INVALID_COMBINATION",
+          "IMPOSSIBLE_SAME_PLAYER_UNDER_COMBINATION": "IMPOSSIBLE_SAME_PLAYER_UNDER_COMBINATION"
+        }
+      },
+      "providerBindings": {
+        "session": "Account manager getAuthToken is awaited after pending session checks settle. The token is cached from Unified Modules session callbacks.",
+        "geolocation": "The store uhd selector is bound to getGeolocationJWT; the current product geolocation.jwt is selected.",
+        "applicationKey": "runtimeEnv.getApiKey(FANDUEL) is bound to getAPIKey.",
+        "antiBot": "The current store pxHeaders object is selected.",
+        "http401": "UNAUTHORIZED_REQUEST is passed to accountManager.clearSession; checkValidSession is invoked for this reason, without immediate unconditional logout."
+      }
+    },
+    "history": {
+      "candidates": [
+        {
+          "name": "getMyBets",
+          "method": "GET",
+          "host": "https://api.sportsbook.fanduel.com/my-bets",
+          "path": "/search-bets",
+          "query": {
+            "isSettled": true,
+            "fromRecord": 1,
+            "toRecord": 20,
+            "sortDir": "DESC",
+            "sortParam": "SETTLEMENT_DATE",
+            "rewardsClubEnabled": "boolean from runtime configuration",
+            "_ak": "${FD_APP_KEY}"
+          },
+          "optionalQuery": [
+            "betIds",
+            "disableLiveEventLinks",
+            "acceptObpV2",
+            "mockObp",
+            "result",
+            "isLive",
+            "eventTypeIds",
+            "cashoutAvailable"
+          ],
+          "clientRequirements": [
+            "requiresRegion",
+            "requiresAuth",
+            "requiresApplicationKey",
+            "requiresVersion"
+          ],
+          "proof": "source_only; not called",
+          "interpretation": "Personal settled-wager search was inferred from the client call and response mapping; a public odds archive was not established."
+        },
+        {
+          "name": "searchBets",
+          "method": "GET",
+          "host": "https://api.sportsbook.fanduel.com/my-bets",
+          "path": "/v2/search-bets",
+          "query": {
+            "product": "sportsbook",
+            "isSettled": true,
+            "fromRecord": 1,
+            "_ak": "${FD_APP_KEY}"
+          },
+          "optionalQuery": [
+            "eventIds (comma-separated)",
+            "isLive",
+            "eventTypeIds",
+            "result",
+            "isCashoutAvailable",
+            "rewardsClubEnabled",
+            "region",
+            "isLiveActivitySupported"
+          ],
+          "clientRequirements": [
+            "requiresRegion",
+            "requiresAuth",
+            "requiresApplicationKey",
+            "requiresUuid",
+            "requiresVersion",
+            "X-Common-Id"
+          ],
+          "proof": "source_only; not called"
+        },
+        {
+          "name": "getMyBetsEventPage",
+          "method": "GET",
+          "host": "https://api.sportsbook.fanduel.com/my-bets",
+          "path": "/search-bets",
+          "query": {
+            "toRecord": "caller value",
+            "fromRecord": "caller value",
+            "sortDir": "DESC",
+            "eventIds": "eventId as string",
+            "rewardsClubEnabled": "boolean from runtime configuration",
+            "_ak": "${FD_APP_KEY}"
+          },
+          "optionalQuery": [
+            "disableLiveEventLinks"
+          ],
+          "clientRequirements": [
+            "requiresRegion",
+            "requiresAuth",
+            "requiresApplicationKey"
+          ],
+          "proof": "source_only; not called"
+        },
+        {
+          "name": "getEventPage (FDX)",
+          "method": "GET",
+          "host": "https://fdx-api.sportsbook.fanduel.com/api",
+          "path": "/v1/event-page/{eventId}/initial-state/{region}",
+          "query": {
+            "flags": "useCombinedTouchdownsVirtualMarket,useQuickBets",
+            "channel": "WEB"
+          },
+          "optionalFlags": [
+            "includeOBP",
+            "isChapiEnabled",
+            "useQuickBetsMLB"
+          ],
+          "clientRequirements": [
+            "requiresRegion"
+          ],
+          "proof": "standalone_replayed"
+        },
+        {
+          "name": "getBoxScore",
+          "method": "GET",
+          "host": "https://fdx-api.sportsbook.fanduel.com/api",
+          "path": "/v1/live/event/{eventId}/box-score",
+          "clientRequirements": [
+            "requiresRegion"
+          ],
+          "proof": "standalone_replayed"
+        },
+        {
+          "name": "getMarketPrices (PIR GraphQL)",
+          "method": "POST",
+          "host": "https://pir.{REGION}.sportsbook.fanduel.com",
+          "path": "/graphql",
+          "requestShape": {
+            "operationName": "GetMarketPrices",
+            "variables": {
+              "ids": [
+                "<marketId>"
+              ]
+            },
+            "query": "\n    query GetMarketPrices($ids: [String]!) {\n        getMarketPrices(ids: $ids) {\n            betDelay\n            id\n            inplay\n            marketId\n            marketStatus\n            runnerDetails {\n                handicap\n                runnerStatus\n                selectionId\n                previousWinRunnerOdds {\n                    americanDisplayOdds {\n                        americanOdds\n                        americanOddsInt\n                    }\n                    decimalDisplayOdds {\n                        decimalOdds\n                    }\n                    fractionalDisplayOdds {\n                        denominator\n                        numerator\n                    }\n                    trueOdds {\n                        decimalOdds {\n                            decimalOdds\n                        }\n                        fractionalOdds {\n                            denominator\n                            numerator\n                        }\n                    }\n                }\n                winRunnerOdds {\n                    americanDisplayOdds {\n                        americanOdds\n                        americanOddsInt\n                    }\n                    decimalDisplayOdds {\n                        decimalOdds\n                    }\n                    fractionalDisplayOdds {\n                        denominator\n                        numerator\n                    }\n                    trueOdds {\n                        decimalOdds {\n                            decimalOdds\n                        }\n                        fractionalOdds {\n                            denominator\n                            numerator\n                        }\n                    }\n                }\n            }\n        }\n    }\n"
+          },
+          "fields": [
+            "marketId",
+            "marketStatus",
+            "runnerDetails.selectionId",
+            "runnerDetails.handicap",
+            "runnerDetails.previousWinRunnerOdds",
+            "runnerDetails.winRunnerOdds"
+          ],
+          "clientAuthenticationType": "PIR_AUTH_KEY",
+          "proof": "standalone_replayed_unauthenticated",
+          "interpretation": "An unauthenticated read was executed; the response and authorization boundary were retained without further attempts."
+        }
+      ],
+      "responseMapping": {
+        "betFields": [
+          "betId",
+          "betReceiptId",
+          "betPrice",
+          "originalBetPrice",
+          "isSettled",
+          "placedDate",
+          "settledDate",
+          "result",
+          "legs"
+        ],
+        "partFields": [
+          "marketId",
+          "selectionId",
+          "eventId",
+          "startTime",
+          "price",
+          "originalPrice",
+          "americanPrice",
+          "originalAmericanPrice",
+          "result",
+          "handicap"
+        ],
+        "limitation": "Field mapping was read from client source; a live personal wager response was not obtained."
+      },
+      "limitation": "Personal-history responses and public odds archival access were not established."
+    }
+  },
+  "limitations": "Source-only contracts are descriptive. Placement and authenticated account-history calls were not executed. A successful status does not establish every combination or business outcome."
+}
